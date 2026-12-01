@@ -89,3 +89,13 @@ SEO 태그(canonical/OG)와 sitemap에 임시 주소 `https://kaher-site.vercel.
   브라우저가 파일을 받아 직접 풀어 저장하므로 서버에 평문 원본이 남지 않는다.
 - **새 자격증을 발급하면**: 원장에 등록하고, 원본 PDF를 암호화해 `certs/`에 넣은 뒤 키를 `certificate_files`에 등록한다.
   도구와 안내는 협회 Cowork 폴더 `2025년-2026년 대한건강운동재활협회 자격증 발급\온라인_내려받기_설정`에 있다.
+
+## 6. 학술 브리핑 (briefing.html · js/briefing.js)
+
+- PT 지식허브(https://pt-knowledge-hub.vercel.app)가 매일 아침 만드는 `manifest.json`을 브라우저가 직접 읽어
+  목록과 메인 '최신 학술 브리핑' 3건을 그린다. 홈페이지 쪽에서 따로 갱신할 일은 없다.
+- 상세(`briefing.html?id=…`)는 허브 보고서 HTML에서 **글자만** 뽑아 협회 디자인으로 다시 그린다(외부 스크립트·스타일 미사용).
+  허브 보고서 형식(요약 4칸·기전 단계·신호등·수치 막대)이 크게 바뀌면 `js/briefing.js`의 `extract`·`renderReport`를 손본다.
+  뽑기에 실패하면 요약과 원 보고서·PubMed 링크만 보여 준다.
+- 분야 이름은 `js/briefing.js`의 `STREAMS`, 분야 색은 `css/style.css`의 `--s-clinical` 등에서 바꾼다.
+- 'AI 요약·참고용, 협회 공식 견해·의료적 판단 근거 아님' 고지는 지우지 않는다(의료행위 비표방 원칙).

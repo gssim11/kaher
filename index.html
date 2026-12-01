@@ -54,6 +54,7 @@
         <a href="certificates.html">자격과정</a>
         <a href="rules.html">협회규정</a>
         <a href="notice.html">공지사항</a>
+        <a href="briefing.html">학술브리핑</a>
         <a href="verify.html">발급확인</a>
         <a class="cta" href="index.html#contact">문의 안내</a>
       </nav>
@@ -143,8 +144,23 @@
     </div>
   </section>
 
+  <!-- 학술 브리핑 (PT 지식허브 자동 연동 · js/briefing.js) -->
+  <section class="section alt" id="brief-section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">RESEARCH BRIEFING</span>
+        <h2>최신 학술 브리핑</h2>
+        <p>운동·재활 분야의 새 연구를 매일 아침 요약해 소개합니다. AI가 만든 참고용 요약이니 원문과 함께 확인해 주세요.</p>
+      </div>
+      <div class="brief-grid" id="brief-latest" aria-live="polite">
+        <div class="brief-skel" aria-hidden="true"></div><div class="brief-skel" aria-hidden="true"></div><div class="brief-skel" aria-hidden="true"></div>
+      </div>
+      <a class="more-link" href="briefing.html">학술 브리핑 전체 보기 →</a>
+    </div>
+  </section>
+
   <!-- 신뢰 섹션 -->
-  <section class="section alt">
+  <section class="section">
     <div class="container trust-grid">
       <div>
         <div class="section-head" style="margin-bottom:28px;">
@@ -218,5 +234,6 @@
 
   <script src="js/data.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/briefing.js"></script>
 </body>
 </html>
