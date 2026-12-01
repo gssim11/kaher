@@ -30,7 +30,7 @@ Korea Association of Health & Exercise Rehabilitation (K.A.H.E.R)
 | 명부 기준일 | `ORG_DATE` |
 | 자격과정 4종 내용 | `CERTS` |
 | 공지사항 | `NOTICES` 맨 위에 추가 |
-| 연락처·주소 | `SITE` |
+| 연락처·주소·카카오톡 채널 | `SITE` (kakaoChannel·kakaoChat) |
 | 메인 "협회가 하는 일" | `BUSINESS` |
 | 자격 구분 배지 | `CERTS`의 `reg` ("registered"=등록 민간자격, "association"=협회 인증) |
 | 자격증 견본 이미지 | `assets/certs/` 폴더 + `CERTS`의 `image` 경로 |
