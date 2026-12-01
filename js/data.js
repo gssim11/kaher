@@ -17,6 +17,7 @@ const SITE = {
   nameEn: "Korea Association of Health & Exercise Rehabilitation",
   abbr: "K.A.H.E.R",
   representative: "장한별",
+  bizNo: "215-82-84118",               // 고유번호(세무서 고유번호증) — 푸터 표기, 카카오 비즈니스 채널 심사용
   email: "jjangdal@naver.com",
   kakaoChannel: "https://pf.kakao.com/_urTxcG",        // 카카오톡 채널 홈 (채널 소개·친구 추가)
   kakaoChat: "https://pf.kakao.com/_urTxcG/chat",    // 카카오톡 채널 1:1 채팅 바로가기
