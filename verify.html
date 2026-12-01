@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>자격증 진위확인 | 대한건강운동재활협회</title>
-  <meta name="description" content="대한건강운동재활협회가 발급한 자격증의 진위(발급 사실)를 발급번호로 확인하는 공식 진위확인 페이지입니다." />
+  <meta name="description" content="대한건강운동재활협회가 발급한 자격증의 발급 사실을 발급번호로 확인하고, 본인 확인 후 자격증 원본(PDF)을 내려받는 공식 페이지입니다." />
   <link rel="canonical" href="https://kaher.vercel.app/verify.html" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:site_name" content="대한건강운동재활협회" />
   <meta property="og:title" content="자격증 진위확인 | 대한건강운동재활협회" />
-  <meta property="og:description" content="발급번호로 협회 자격증의 발급 사실과 위변조 여부를 확인합니다." />
+  <meta property="og:description" content="발급번호로 협회 자격증의 발급 사실과 취소 여부를 확인합니다." />
   <meta property="og:url" content="https://kaher.vercel.app/verify.html" />
   <meta property="og:image" content="https://kaher.vercel.app/assets/logo-vertical-blue.png" />
   <meta name="twitter:card" content="summary" />
@@ -18,24 +18,137 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/style.css" />
   <style>
-    .verify-wrap{max-width:640px;margin:0 auto;}
-    .verify-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:30px;}
-    .verify-card label{display:block;font-weight:700;font-size:16px;margin-bottom:8px;color:var(--navy);}
-    .verify-card input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:8px;font-size:18px;font-family:var(--font);letter-spacing:.5px;}
-    .verify-card .btn-verify{width:100%;margin-top:14px;padding:15px;border:none;border-radius:8px;background:var(--blue);color:#fff;font-size:18px;font-weight:700;cursor:pointer;font-family:var(--font);}
-    .verify-card .btn-verify:hover{background:var(--blue-deep);}
-    .result{margin-top:22px;padding:22px;border-radius:10px;font-size:16px;line-height:1.9;display:none;}
-    .result.ok{background:#eaf6f0;border:1px solid #a9d9c4;color:#13683b;}
-    .result.bad{background:#fdeceb;border:1px solid #f1b6ae;color:#922b21;}
-    .result.warn{background:#fff6e8;border:1px solid #f1d59c;color:#8a5a00;}
-    .result .ttl{font-size:19px;font-weight:800;display:block;margin-bottom:10px;}
-    .result table{width:100%;border-collapse:collapse;margin-top:6px;}
-    .result td{padding:5px 0;vertical-align:top;}
-    .result td.k{width:96px;color:var(--ink-2);font-weight:600;}
-    .v-note{font-size:14px;color:var(--ink-2);margin-top:16px;line-height:1.7;}
-    .v-meta{font-size:13px;color:#8a9bad;text-align:center;margin-top:18px;}
-    .v-howto{background:var(--tint);border-radius:10px;padding:18px 20px;margin-top:18px;font-size:14.5px;color:var(--navy);}
-    .v-howto b{color:var(--blue-deep);}
+    /* ---------- 진위확인 (이 페이지 전용) ---------- */
+    .verify-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+    .vc {
+      background: #fff; border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(16, 40, 64, .05), 0 16px 36px -14px rgba(16, 40, 64, .22);
+      padding: 36px;
+    }
+    .vc-head { display: flex; gap: 16px; align-items: center; margin-bottom: 26px; }
+    .vc-icon {
+      flex: none; width: 52px; height: 52px; border-radius: 14px;
+      background: var(--tint); color: var(--blue);
+      display: grid; place-items: center;
+    }
+    .vc-head h2 { font-size: 22px; font-weight: 800; line-height: 1.35; letter-spacing: -0.01em; }
+    .vc-head p { color: var(--ink-2); font-size: 15.5px; }
+    .vc label { display: block; font-weight: 700; font-size: 15.5px; color: var(--navy); margin-bottom: 8px; }
+    .vc-field { display: flex; gap: 10px; }
+    .vc-input {
+      flex: 1; min-width: 0; height: 60px; padding: 0 18px;
+      border: 1.5px solid #c9d6e3; border-radius: 12px; background: #fff;
+      font-family: var(--font); font-size: 20px; font-weight: 700; letter-spacing: .04em;
+      font-variant-numeric: tabular-nums; color: var(--navy);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .vc-input::placeholder { color: #9aabbd; font-weight: 500; letter-spacing: .02em; }
+    .vc-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(22, 120, 194, .16); }
+    .vc-btn {
+      flex: none; height: 60px; min-width: 128px; padding: 0 24px;
+      border: none; border-radius: 12px; cursor: pointer;
+      background: var(--blue); color: #fff;
+      font-family: var(--font); font-size: 18px; font-weight: 800;
+      transition: background .15s, transform .15s;
+    }
+    .vc-btn:hover { background: var(--blue-deep); }
+    .vc-btn:active { transform: translateY(1px); }
+    .vc-btn[disabled] { opacity: .6; cursor: progress; }
+    .vc-help { margin-top: 10px; font-size: 14px; color: var(--ink-2); line-height: 1.65; }
+
+    .vr { margin-top: 24px; border-radius: 14px; padding: 22px 24px; border-left: 4px solid; font-size: 16px; line-height: 1.7; }
+    .vr[hidden], .vd[hidden] { display: none; }
+    .vr-ok   { background: #ecf8f2; border-color: #1f9d63; color: #134d34; }
+    .vr-bad  { background: #fdf0ef; border-color: #d14b3f; color: #6e211a; }
+    .vr-warn { background: #fff7e8; border-color: #e0a33a; color: #5f3f00; }
+    .vr-info { background: var(--mist); border-color: #b9c8d6; color: var(--ink-2); }
+    .vr-title { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin-bottom: 12px; }
+    .vr-ok .vr-title { color: #0f6b43; }
+    .vr-bad .vr-title { color: #9b2c22; }
+    .vr-warn .vr-title { color: #8a5a00; }
+    .vr-grid { display: grid; grid-template-columns: 96px 1fr; row-gap: 6px; column-gap: 12px; margin: 0; }
+    .vr-grid dt { color: #4f6478; font-weight: 600; }
+    .vr-grid dd { margin: 0; font-weight: 700; color: var(--navy); }
+    .vr-grid small { font-weight: 500; color: var(--ink-2); }
+    .vr-note { margin-top: 14px; font-size: 14.5px; }
+    .vr-tips { margin-top: 10px; padding-left: 18px; list-style: disc; font-size: 15px; }
+    .vr a { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+    .mono { font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+    .spin {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2.5px solid #c9d6e3; border-top-color: var(--blue);
+      display: inline-block; vertical-align: -3px; margin-right: 8px;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .vd { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .vd-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+    .vd-head .vc-icon { width: 42px; height: 42px; border-radius: 12px; }
+    .vd-head strong { display: block; font-size: 18px; font-weight: 800; }
+    .vd-head span { color: var(--ink-2); font-size: 14.5px; }
+    .vd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .vd-grid input {
+      width: 100%; height: 52px; padding: 0 16px;
+      border: 1.5px solid #c9d6e3; border-radius: 12px;
+      font-family: var(--font); font-size: 17px; font-weight: 600; color: var(--navy);
+    }
+    .vd-grid input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(22, 120, 194, .16); }
+    .vd-btn {
+      margin-top: 14px; width: 100%; height: 54px; border-radius: 12px; cursor: pointer;
+      border: 1.5px solid var(--blue); background: #fff; color: var(--blue-deep);
+      font-family: var(--font); font-size: 17px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background .15s;
+    }
+    .vd-btn:hover { background: var(--tint); }
+    .vd-btn[disabled] { opacity: .6; cursor: progress; }
+    .vd-msg { margin-top: 12px; font-size: 15px; font-weight: 600; min-height: 1px; }
+    .vd-msg.ok { color: #0f6b43; } .vd-msg.warn { color: #8a5a00; } .vd-msg.bad { color: #9b2c22; } .vd-msg.info { color: var(--ink-2); }
+    .vd-help { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); line-height: 1.65; }
+    .v-meta { font-size: 13px; color: #8a9bad; text-align: center; margin-top: 22px; }
+
+    .va { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 30px 28px; }
+    .va h3 { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 14px; }
+    .va h3 + * { margin-top: 0; }
+    .va-block + .va-block { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .anat { display: flex; align-items: flex-start; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
+    .anat .seg { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .anat .seg b {
+      display: block; min-width: 44px; text-align: center;
+      background: var(--tint); color: var(--blue-deep); border-radius: 10px;
+      padding: 8px 10px; font-size: 19px; font-weight: 800; letter-spacing: .04em;
+    }
+    .anat .seg.key b { background: var(--blue); color: #fff; }
+    .anat .seg i { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+    .anat .dash { font-size: 19px; font-weight: 800; color: #9aabbd; padding-top: 7px; }
+    .codes { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .codes th, .codes td { text-align: left; padding: 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .codes tr:last-child th, .codes tr:last-child td { border-bottom: none; }
+    .codes th { width: 44px; }
+    .codes th span {
+      display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+      background: var(--tint); color: var(--blue-deep); font-weight: 800;
+    }
+    .codes small { display: block; color: var(--ink-2); font-size: 13px; }
+    .va p { font-size: 14.5px; color: var(--ink-2); line-height: 1.7; }
+    .va p + p { margin-top: 8px; }
+    .va b { color: var(--navy); }
+
+    @media (max-width: 960px) {
+      .verify-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .vc { padding: 24px 20px; border-radius: 14px; }
+      .va { padding: 24px 20px; }
+      .vc-field { flex-direction: column; }
+      .vc-input { flex: none; width: 100%; }
+      .vc-btn { width: 100%; }
+      .vd-grid { grid-template-columns: 1fr; }
+      .vr { padding: 18px 18px; }
+      .vr-grid { grid-template-columns: 84px 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   </style>
 </head>
 <body>
@@ -74,25 +187,93 @@
       <div class="section-head">
         <span class="eyebrow">CERTIFICATE VERIFICATION</span>
         <h2>발급번호로 자격증을 확인하세요</h2>
-        <p>증서에 표기된 발급번호(연번)를 입력하면 본회의 발급 사실과 위변조 여부를 확인할 수 있습니다.</p>
+        <p>증서에 적힌 발급번호를 입력하면 본회의 발급 사실과 취소 여부를 바로 확인할 수 있습니다. 자격 취득자 본인은 확인 후 자격증 원본(PDF)을 내려받을 수 있습니다.</p>
       </div>
 
-      <div class="verify-wrap">
-        <div class="verify-card">
-          <label for="serial">발급번호(연번)</label>
-          <input id="serial" placeholder="예: KHER-P-26-1" autocomplete="off" />
-          <button class="btn-verify" onclick="check()">진위 확인</button>
-          <div id="result" class="result"></div>
-
-          <div class="v-howto">
-            <b>확인 방법</b><br>
-            ① 증서에 인쇄된 <b>발급번호(자격번호)</b>를 확인합니다. &nbsp;예) <b>KHER-P-26-1</b> &nbsp;<span style="font-size:12px;color:var(--ink-2);">— KHER-[자격코드 P·B·F·T]-[발급연도 2자리]-[순번]</span><br>
-            ② 그 번호를 위 칸에 그대로 입력하고 <b>[진위 확인]</b>을 누릅니다.<br>
-            ③ 2026년 7월 이후 발급된 증서에는 <b>QR코드</b>가 있을 수 있습니다. 휴대폰 카메라로 스캔하면 이 페이지로 연결되어 자동 조회됩니다.
+      <div class="verify-layout">
+        <div class="vc">
+          <div class="vc-head">
+            <span class="vc-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            </span>
+            <div>
+              <h2>발급 사실 조회</h2>
+              <p>로그인 없이 누구나 조회할 수 있습니다.</p>
+            </div>
           </div>
-          <p class="v-note">※ 개인정보 보호를 위해 성명은 일부만 표시(예: 홍*동)됩니다. 증서에 인쇄된 성명·검증코드가 조회 결과와 일치하는지 함께 확인하시기 바랍니다.</p>
+
+          <form id="vform" novalidate>
+            <label for="serial">발급번호</label>
+            <div class="vc-field">
+              <input id="serial" class="vc-input mono" name="serial" type="text" inputmode="text"
+                     autocomplete="off" autocapitalize="characters" spellcheck="false"
+                     placeholder="예: KHER-P-25-4" aria-describedby="serial-help" />
+              <button id="vbtn" class="vc-btn" type="submit">확인</button>
+            </div>
+            <p id="serial-help" class="vc-help">증서의 ‘자격번호’ 또는 ‘Certificate Number’ 칸, 오른쪽 위 ‘CERTIFICATE NO.’에 적힌 번호입니다. 소문자·띄어쓰기는 그대로 입력해도 됩니다.</p>
+          </form>
+
+          <div id="result" class="vr" role="status" aria-live="polite" hidden></div>
+
+          <div id="dl" class="vd" hidden>
+            <div class="vd-head">
+              <span class="vc-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+              </span>
+              <div>
+                <strong>자격증 원본 내려받기</strong>
+                <span>자격 취득자 본인 확인 후 PDF로 받을 수 있습니다.</span>
+              </div>
+            </div>
+            <form id="dform" novalidate>
+              <div class="vd-grid">
+                <div>
+                  <label for="dname">성명</label>
+                  <input id="dname" type="text" autocomplete="name" placeholder="홍길동 또는 HONG GIL-DONG" />
+                </div>
+                <div>
+                  <label for="dbirth">생년월일 8자리</label>
+                  <input id="dbirth" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 19900101" />
+                </div>
+              </div>
+              <button id="dbtn" class="vd-btn" type="submit">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+                PDF 내려받기
+              </button>
+              <p id="dmsg" class="vd-msg" role="status" aria-live="polite"></p>
+              <p class="vd-help">입력한 성명·생년월일은 발급 기록과 대조하는 데에만 쓰며 저장하지 않습니다. 같은 번호로 1시간에 5번 틀리면 1시간 동안 내려받기가 제한됩니다.</p>
+            </form>
+          </div>
+
           <p class="v-meta" id="meta"></p>
         </div>
+
+        <aside class="va" aria-label="발급번호 안내">
+          <div class="va-block">
+            <h3>발급번호 읽는 법</h3>
+            <div class="anat" aria-label="발급번호 구조 예시: KHER, 자격코드 P, 연도 25, 순번 4">
+              <span class="seg"><b>KHER</b><i>협회</i></span><span class="dash">-</span>
+              <span class="seg key"><b>P</b><i>자격코드</i></span><span class="dash">-</span>
+              <span class="seg"><b>25</b><i>연도</i></span><span class="dash">-</span>
+              <span class="seg"><b>4</b><i>순번</i></span>
+            </div>
+            <table class="codes">
+              <tbody>
+                <tr><th><span>P</span></th><td>모던필라테스지도자 <small>MPI · 등록 민간자격</small></td></tr>
+                <tr><th><span>B</span></th><td>체형분석 운동지도자 <small>BSAEI · 협회 인증 자격</small></td></tr>
+                <tr><th><span>F</span></th><td>소도구 기능운동 전문가 <small>FEMS · 협회 인증 자격</small></td></tr>
+                <tr><th><span>T</span></th><td>기능 테이핑 전문가 <small>FTCS · 협회 인증 자격</small></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="va-block">
+            <h3>확인할 때 참고하세요</h3>
+            <p><b>0을 붙인 표기</b>(KHER-P-2025-0004)나 소문자로 입력해도 같은 번호로 조회됩니다.</p>
+            <p><b>성명</b>은 개인정보 보호를 위해 가운데를 가려 표시합니다(예: 홍*동). 증서의 성명·발급일과 함께 비교해 주세요.</p>
+            <p><b>검증코드</b>는 일부 증서에만 인쇄되어 있습니다. 증서에 검증코드가 있다면 조회 결과의 코드와 같아야 합니다.</p>
+            <p><b>QR코드</b>가 있는 증서는 휴대폰 카메라로 찍으면 이 페이지에서 자동으로 조회됩니다.</p>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
@@ -129,71 +310,208 @@
   <script src="js/main.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-  (function(){
-    // ===== Supabase 실시간 연동 설정 (대한건강운동재활협회) =====
+  /* =====================================================================
+     자격증 진위확인 + 본인 확인 후 원본 내려받기
+     - 발급 기록: Supabase public_certificates(성명 일부 가림) → 실패·미등록 시 verify-data.json
+     - 내려받기: Supabase 함수 request_cert_download 가 발급번호·성명·생년월일이 맞을 때만
+       복호화 키를 돌려주고, 브라우저가 certs/<id>.bin(AES-256-GCM 암호화 원본)을 풀어 저장합니다.
+     ===================================================================== */
+  (function () {
     var SUPABASE_URL = "https://ribzwzkejsdvkrpbyppc.supabase.co";
     var SUPABASE_KEY = "sb_publishable_ZTzC775HUWiTqB5VX2Th0w_b82IaNQf";
     var sb = null;
-    try { if (window.supabase && SUPABASE_URL) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e){}
+    try { if (window.supabase) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) {}
 
-    var fbDB=null, fbLoaded=false;
-    function esc(x){return String(x==null?"":x).replace(/[&<>]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[m];});}
-    function showRes(cls,html){var r=document.getElementById("result");r.className="result "+cls;r.style.display="block";r.innerHTML=html;}
-    function render(r){
-      var info='<table>'+
-        '<tr><td class="k">자격증</td><td>'+esc(r.c)+'</td></tr>'+
-        '<tr><td class="k">성명</td><td>'+esc(r.m)+'</td></tr>'+
-        '<tr><td class="k">발급일</td><td>'+esc(r.d)+'</td></tr>'+
-        '<tr><td class="k">발급번호</td><td>'+esc(r.s)+'</td></tr>'+
-        '<tr><td class="k">검증코드</td><td>'+esc(r.v)+'</td></tr>'+
-        '</table>';
-      if(r.st!=="발급"){showRes("warn",'<span class="ttl">⚠ 취소(무효)된 증서입니다</span>'+info+'<p class="v-note">이 증서는 발급 후 취소 처리되어 효력이 없습니다. 발급기관(카카오톡 채널 또는 이메일)에 문의하세요.</p>');return;}
-      showRes("ok",'<span class="ttl">✅ 정상 발급된 증서입니다</span>'+info+'<p class="v-note">증서에 인쇄된 성명·검증코드가 위 내용과 일치하는지 확인하세요.</p>');
-    }
-    function notFound(s){showRes("bad",'<span class="ttl">❌ 발급 기록이 없습니다</span>입력하신 발급번호 <b>'+esc(s)+'</b> 는 본회 발급 기록에서 확인되지 않습니다.<br>해당 증서는 <b>위조가 의심</b>되므로 발급기관(카카오톡 채널 또는 이메일)으로 문의해 주세요.');}
-
-    function queryServer(serial){
-      return sb.from('public_certificates')
-        .select('serial,cert_name,issue_date,status,masked_name,vcode')
-        .eq('serial', serial).maybeSingle()
-        .then(function(res){
-          if(res.error) throw res.error;
-          if(!res.data) return null;
-          var d=res.data;
-          return {s:d.serial,c:d.cert_name,d:d.issue_date,st:d.status,m:d.masked_name,v:d.vcode};
-        });
-    }
-    function loadFallback(){
-      if(fbLoaded) return Promise.resolve();
-      return fetch("verify-data.json?_="+Date.now()).then(function(res){if(!res.ok)throw 0;return res.json();}).then(function(j){fbDB=j;fbLoaded=true;});
-    }
-    function queryFallback(serial){
-      var q=serial.toUpperCase(); var arr=(fbDB&&fbDB.records)||[];
-      for(var i=0;i<arr.length;i++){if(String(arr[i].s).toUpperCase()===q)return arr[i];}
-      return null;
-    }
-
-    window.check=function(){
-      var raw=document.getElementById("serial").value;
-      if(!raw||!raw.trim()){showRes("warn","발급번호를 입력해 주세요.");return;}
-      var serial=raw.trim();
-      showRes("warn","조회 중입니다…");
-      var p = sb ? queryServer(serial).catch(function(){return loadFallback().then(function(){return queryFallback(serial);});})
-                 : loadFallback().then(function(){return queryFallback(serial);});
-      p.then(function(r){ var found=!!r; if(!found){notFound(serial);} else {render(r);}
-        if(sb){try{sb.from('verify_logs').insert({serial:serial,found:found}).then(function(){},function(){});}catch(e){}} })
-       .catch(function(){ showRes("warn","조회 중 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."); });
+    var $ = function (id) { return document.getElementById(id); };
+    var CHAT = (window.SITE && SITE.kakaoChat) || "https://pf.kakao.com/_urTxcG/chat";
+    var KAKAO = '<a href="' + CHAT + '" target="_blank" rel="noopener">카카오톡 채널</a>';
+    var CUR = null;
+    var ICON = {
+      ok: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/></svg>',
+      bad: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
+      warn: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19L12 3z"/><path d="M12 10v4M12 17.5v.01"/></svg>'
     };
 
-    // 등록 건수 메타 + QR(?c=) 자동조회
-    var meta=document.getElementById("meta");
-    if(sb){
-      sb.from('public_certificates').select('serial',{count:'exact',head:true}).then(function(res){
-        meta.textContent = res.error ? "실시간 진위확인 시스템" : ("실시간 진위확인 시스템 · 등록 "+(res.count||0)+"건");
+    function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+    function pad4(n) { return ("000" + n).slice(-4); }
+    function clean(raw) {
+      var s = String(raw == null ? "" : raw);
+      try { s = s.normalize("NFKC"); } catch (e) {}
+      return s.toUpperCase().replace(/[‐-―−﹘﹣－_]/g, "-").trim();
+    }
+    // 입력값 → 조회 후보. 증서 표기(KHER-P-25-4)를 먼저, 0을 붙인 표기(KHER-P-2025-0004)를 다음에.
+    function candidates(raw) {
+      var s = clean(raw), out = [];
+      function add(v) { if (v && out.indexOf(v) < 0) out.push(v); }
+      var m = s.match(/^(?:K\.?A?\.?H\.?E\.?R\.?)?[\s.\-]*([A-Z])[\s.\-]+(\d{2}|\d{4})[\s.\-]+0*(\d{1,4})$/);
+      if (m) {
+        var c = m[1], y = m[2], n = parseInt(m[3], 10);
+        var yy = y.length === 4 ? y.slice(2) : y, yyyy = y.length === 2 ? "20" + y : y;
+        add("KHER-" + c + "-" + yy + "-" + n);
+        add("KHER-" + c + "-" + yyyy + "-" + pad4(n));
+      }
+      add(s.replace(/\s+/g, ""));
+      return out;
+    }
+
+    function queryServer(cands) {
+      return Promise.resolve(
+        sb.from("public_certificates")
+          .select("serial,cert_name,issue_date,status,masked_name,vcode")
+          .in("serial", cands)
+      ).then(function (res) {
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        for (var i = 0; i < cands.length; i++) for (var j = 0; j < rows.length; j++) {
+          if (rows[j].serial === cands[i]) {
+            var d = rows[j];
+            return { s: d.serial, c: d.cert_name, d: d.issue_date, st: d.status, m: d.masked_name, v: d.vcode || "" };
+          }
+        }
+        return null;
       });
-    } else { meta.textContent="진위확인 시스템"; }
-    var c=new URLSearchParams(location.search).get("c");
-    if(c){ document.getElementById("serial").value=c; window.check(); }
+    }
+    var FB = null;
+    function loadFallback() {
+      if (FB) return Promise.resolve(FB);
+      return fetch("verify-data.json", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("fallback"); return r.json(); })
+        .then(function (j) { FB = (j && j.records) || []; return FB; });
+    }
+    function queryFallback(cands) {
+      return loadFallback().then(function (arr) {
+        for (var i = 0; i < cands.length; i++) for (var j = 0; j < arr.length; j++) {
+          if (clean(arr[j].s) === cands[i]) { var r = arr[j]; return { s: r.s, c: r.c, d: r.d, st: r.st, m: r.m, v: r.v || "" }; }
+        }
+        return null;
+      });
+    }
+    function lookup(raw) {
+      var cands = candidates(raw), serverErr = !sb;
+      var p = sb ? queryServer(cands).catch(function () { serverErr = true; return null; }) : Promise.resolve(null);
+      return p.then(function (r) {
+        if (r) return r;
+        return queryFallback(cands).catch(function (e) { if (serverErr) throw e; return null; });
+      });
+    }
+    function log(serial, found) {
+      if (!sb) return;
+      try { Promise.resolve(sb.from("verify_logs").insert({ serial: serial, found: found })).catch(function () {}); } catch (e) {}
+    }
+
+    function show(kind, html) { var r = $("result"); r.className = "vr vr-" + kind; r.innerHTML = html; r.hidden = false; }
+    function rows(r) {
+      return '<dl class="vr-grid">' +
+        '<dt>자격명</dt><dd>' + esc(r.c) + '</dd>' +
+        '<dt>성명</dt><dd>' + esc(r.m) + ' <small>(일부 가림)</small></dd>' +
+        '<dt>발급일</dt><dd class="mono">' + esc(r.d) + '</dd>' +
+        '<dt>발급번호</dt><dd class="mono">' + esc(r.s) + '</dd>' +
+        (r.v ? '<dt>검증코드</dt><dd class="mono">' + esc(r.v) + '</dd>' : '') +
+        '</dl>';
+    }
+    function render(r) {
+      CUR = r;
+      if (r.st !== "발급") {
+        show("warn", '<div class="vr-title">' + ICON.warn + '취소(무효)된 자격증입니다</div>' + rows(r) +
+          '<p class="vr-note">이 자격증은 발급 후 취소되어 효력이 없습니다. 자세한 내용은 ' + KAKAO + ' 또는 이메일로 문의해 주세요.</p>');
+        return;
+      }
+      show("ok", '<div class="vr-title">' + ICON.ok + '정상 발급된 자격증입니다</div>' + rows(r) +
+        '<p class="vr-note">증서에 적힌 발급번호·발급일·성명이 위 내용과 같은지 확인하세요.' +
+        (r.v ? ' 증서에 검증코드가 인쇄되어 있다면 위 코드와도 같아야 합니다.' : '') + '</p>');
+      $("dl").hidden = false;
+    }
+    function notFound(v) {
+      show("bad", '<div class="vr-title">' + ICON.bad + '발급 기록을 찾을 수 없습니다</div>' +
+        '<p>입력한 번호 <b class="mono">' + esc(v) + '</b>는 본회 발급 기록에서 확인되지 않습니다.</p>' +
+        '<ul class="vr-tips"><li>증서의 번호를 다시 확인해 주세요. 예) KHER-P-25-4</li>' +
+        '<li>번호가 맞는데도 확인되지 않으면 위조 가능성이 있으니 ' + KAKAO + ' 또는 이메일로 문의해 주세요.</li></ul>');
+    }
+    function check(raw) {
+      var v = String(raw || "").trim();
+      CUR = null; $("dl").hidden = true; dmsg("", "");
+      if (!v) { show("warn", "<b>발급번호를 입력해 주세요.</b> 예) KHER-P-25-4"); $("serial").focus(); return; }
+      $("vbtn").disabled = true;
+      show("info", '<span class="spin" aria-hidden="true"></span>조회 중입니다…');
+      lookup(v).then(function (r) {
+        log(r ? r.s : clean(v).replace(/\s+/g, ""), !!r);
+        if (r) render(r); else notFound(v);
+      }).catch(function () {
+        show("warn", '<div class="vr-title">' + ICON.warn + '조회 중 오류가 발생했습니다</div>인터넷 연결을 확인하고 다시 시도해 주세요.');
+      }).then(function () { $("vbtn").disabled = false; });
+    }
+
+    // ---------- 본인 확인 후 내려받기 ----------
+    function dmsg(kind, html) { var m = $("dmsg"); m.className = "vd-msg " + kind; m.innerHTML = html; }
+    var MSG = {
+      input: ["warn", "성명과 생년월일 8자리(예: 19900101)를 입력해 주세요."],
+      mismatch: ["bad", "입력한 성명·생년월일이 발급 기록과 일치하지 않습니다. 증서에 적힌 대로 다시 입력해 주세요."],
+      locked: ["bad", "확인 시도가 너무 많아 1시간 동안 제한되었습니다. 잠시 뒤 다시 시도하거나 " + KAKAO + "로 문의해 주세요."],
+      cancelled: ["bad", "취소된 자격증은 내려받을 수 없습니다."],
+      nofile: ["warn", "이 자격증은 아직 온라인 원본이 등록되지 않았습니다. " + KAKAO + "로 요청해 주세요."],
+      prep: ["warn", "온라인 내려받기를 준비하고 있습니다. 급하시면 " + KAKAO + "로 요청해 주세요."],
+      broken: ["bad", "파일을 여는 중 문제가 생겼습니다. " + KAKAO + "로 알려 주시면 바로 확인하겠습니다."],
+      unsupported: ["warn", "이 브라우저에서는 내려받기를 지원하지 않습니다. 최신 크롬·사파리·엣지에서 다시 시도해 주세요."],
+      net: ["warn", "내려받기 중 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요."]
+    };
+    function b64bytes(b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+    function decrypt(buf, keyB64) {
+      var u = new Uint8Array(buf);
+      return crypto.subtle.importKey("raw", b64bytes(keyB64), { name: "AES-GCM" }, false, ["decrypt"])
+        .then(function (k) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, k, u.slice(12)); });
+    }
+    function save(data, name, mime) {
+      var url = URL.createObjectURL(new Blob([data], { type: mime || "application/pdf" }));
+      var a = document.createElement("a"); a.href = url; a.download = name || "certificate.pdf";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }
+    function download(e) {
+      e.preventDefault();
+      if (!CUR) return;
+      var name = $("dname").value.trim(), birth = $("dbirth").value.replace(/\D/g, "");
+      if (!name || birth.length !== 8) { dmsg.apply(null, MSG.input); return; }
+      if (!sb || !window.crypto || !crypto.subtle) { dmsg.apply(null, sb ? MSG.unsupported : MSG.net); return; }
+      $("dbtn").disabled = true; dmsg("info", '<span class="spin" aria-hidden="true"></span>본인 확인 중입니다…');
+      Promise.resolve(sb.rpc("request_cert_download", { p_serial: CUR.s, p_name: name, p_birth: birth }))
+        .then(function (res) {
+          if (res.error) throw { ui: (res.error.code === "PGRST202" || res.error.code === "42883") ? "prep" : "net" };
+          var d = res.data || {};
+          if (!d.ok) throw { ui: MSG[d.reason] ? d.reason : "mismatch", left: d.left };
+          dmsg("info", '<span class="spin" aria-hidden="true"></span>파일을 준비하고 있습니다…');
+          return fetch(d.file, { cache: "no-store" })
+            .then(function (r) { if (!r.ok) throw { ui: "nofile" }; return r.arrayBuffer(); })
+            .then(function (buf) { return decrypt(buf, d.key).catch(function () { throw { ui: "broken" }; }); })
+            .then(function (pt) { save(pt, d.name, d.mime); dmsg("ok", "내려받기를 시작했습니다. (" + esc(d.name) + ")"); });
+        })
+        .catch(function (err) {
+          var k = (err && err.ui) || "net", m = MSG[k] || MSG.net, extra = "";
+          if (k === "mismatch" && typeof err.left === "number") extra = " (남은 시도 " + err.left + "회)";
+          dmsg(m[0], m[1] + extra);
+        })
+        .then(function () { $("dbtn").disabled = false; });
+    }
+
+    // ---------- 등록 건수 ----------
+    function meta() {
+      var db = sb ? Promise.resolve(sb.from("public_certificates").select("serial"))
+        .then(function (res) { return res.error ? [] : (res.data || []).map(function (x) { return x.serial; }); })
+        .catch(function () { return []; }) : Promise.resolve([]);
+      var fb = loadFallback().then(function (a) { return a.map(function (x) { return x.s; }); }).catch(function () { return []; });
+      Promise.all([db, fb]).then(function (v) {
+        var set = {}; v[0].concat(v[1]).forEach(function (s) { set[clean(s)] = 1; });
+        var n = Object.keys(set).length;
+        $("meta").textContent = "실시간 진위확인 시스템" + (n ? " · 등록 " + n + "건" : "");
+      });
+    }
+
+    $("vform").addEventListener("submit", function (e) { e.preventDefault(); check($("serial").value); });
+    $("dform").addEventListener("submit", download);
+    $("dbirth").addEventListener("input", function () { var d = this.value.replace(/[^\d.\-\s]/g, ""); if (d !== this.value) this.value = d; });
+    meta();
+    var c = new URLSearchParams(location.search).get("c");
+    if (c) { $("serial").value = c; check(c); }
+    window.check = function () { check($("serial").value); }; // 예전 onclick 호환
   })();
   </script>
 </body>

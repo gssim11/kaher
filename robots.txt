@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /certs/
 
 Sitemap: https://kaher.vercel.app/sitemap.xml
