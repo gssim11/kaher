@@ -354,6 +354,14 @@
       add(s.replace(/\s+/g, ""));
       return out;
     }
+    // 조회 기록용 표기: 입력한 연도 자릿수는 살리고 구분자만 정리 (kher p 25 44 → KHER-P-25-44)
+    function typedSerial(raw) {
+      var s = clean(raw);
+      var m = s.match(/^(?:K\.?A?\.?H\.?E\.?R\.?)?[\s.\-]*([A-Z])[\s.\-]+(\d{2}|\d{4})[\s.\-]+0*(\d{1,4})$/);
+      if (!m) return s.replace(/\s+/g, "");
+      var n = parseInt(m[3], 10);
+      return "KHER-" + m[1] + "-" + m[2] + "-" + (m[2].length === 4 ? pad4(n) : n);
+    }
 
     function queryServer(cands) {
       return Promise.resolve(
@@ -435,7 +443,7 @@
       $("vbtn").disabled = true;
       show("info", '<span class="spin" aria-hidden="true"></span>조회 중입니다…');
       lookup(v).then(function (r) {
-        log(r ? r.s : clean(v).replace(/\s+/g, ""), !!r);
+        log(r ? r.s : typedSerial(v), !!r);
         if (r) render(r); else notFound(v);
       }).catch(function () {
         show("warn", '<div class="vr-title">' + ICON.warn + '조회 중 오류가 발생했습니다</div>인터넷 연결을 확인하고 다시 시도해 주세요.');
